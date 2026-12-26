@@ -1,0 +1,27 @@
+<resources>
+    <string name="editor_new">Добавить сервер</string>
+    <string name="editor_edit">Изменить сервер</string>
+    <string name="editor_cancel">Отмена</string>
+    <string name="editor_save">Сохранить</string>
+    <string name="editor_name">Название</string>
+    <string name="editor_host">Имя хоста или IPv4</string>
+    <string name="editor_port">Порт TCP</string>
+    <string name="editor_connection_hint">Укажите порт, на котором сервер принимает подключения.</string>
+    <string name="editor_metrics">Метрики</string>
+    <string name="editor_metrics_url">Адрес HTTPS</string>
+    <string name="editor_metrics_hint">Необязательно. Без адреса приложение проверяет только доступность сервера.</string>
+    <string name="editor_wake">Wake-on-LAN</string>
+    <string name="editor_wake_hint">Чтобы отправлять команды пробуждения, укажите MAC-адрес сетевой карты сервера.</string>
+    <string name="editor_mac">MAC-адрес</string>
+    <string name="editor_broadcast">Широковещательный адрес</string>
+    <string name="editor_broadcast_hint">Оставьте поле пустым для автоматического определения адреса в локальной сети.</string>
+    <string name="editor_invalid_name">Укажите название.</string>
+    <string name="editor_invalid_host">Укажите имя хоста или IPv4-адрес без порта.</string>
+    <string name="editor_invalid_port">Допустимый диапазон от 1 до 65535.</string>
+    <string name="editor_invalid_metrics">Укажите HTTPS-адрес без учётных данных, параметров запроса и фрагмента.</string>
+    <string name="editor_invalid_mac">Укажите индивидуальный MAC-адрес из шести пар символов через двоеточие или дефис.</string>
+    <string name="editor_invalid_broadcast">Укажите IPv4-адрес и заполните поле MAC-адреса выше.</string>
+    <string name="editor_remove">Убрать сервер</string>
+    <string name="editor_remove_confirm">Убрать «%1$s» с этого устройства? Сервер продолжит работать.</string>
+    <string name="editor_remove_action">Убрать</string>
+</resources>

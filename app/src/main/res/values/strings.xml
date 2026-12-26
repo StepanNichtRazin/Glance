@@ -1,0 +1,40 @@
+<resources>
+    <string name="app_name" translatable="false">Glance</string>
+    <string name="clock">Clock</string>
+    <string name="servers">Servers</string>
+    <string name="device">Device</string>
+    <string name="options">Display</string>
+    <string name="stay">Stay awake while charging</string>
+    <string name="stay_detail">Only while Glance is on screen</string>
+    <string name="seconds">Show seconds</string>
+    <string name="dim">Dim display</string>
+    <string name="done">Done</string>
+    <string name="charged">Fully charged</string>
+    <string name="charging">Charging</string>
+    <string name="discharging">On battery</string>
+    <string name="battery">Battery</string>
+    <string name="battery_temperature">Battery temperature</string>
+    <string name="memory">Memory</string>
+    <string name="storage">Storage</string>
+    <string name="usage">%1$s of %2$s used</string>
+    <string name="add_server">Add server</string>
+    <string name="edit_server">Edit server</string>
+    <string name="no_servers">Monitor your first server</string>
+    <string name="no_servers_copy">Check a TCP port, view live metrics or wake a device on your network.</string>
+    <string name="port_down">Port unreachable</string>
+    <string name="checking">Checking…</string>
+    <string name="online">Reachable · %1$d ms</string>
+    <string name="wake">Wake</string>
+    <string name="refresh">Refresh</string>
+    <string name="wake_sent">Packet sent. Checking the port again shortly.</string>
+    <string name="wake_failed">Could not send. Check the local network and broadcast address.</string>
+    <string name="store_failed">Could not save changes on this device.</string>
+    <string name="metrics_failed">Metrics unavailable</string>
+    <string name="cpu">CPU</string>
+    <string name="temperature">Temperature</string>
+    <string name="stale">Sample out of date</string>
+    <string name="sampled">Measured at %1$s</string>
+    <string name="os_version">Android %1$s</string>
+    <string name="display_prefs">Clock and display</string>
+    <string name="plugged">Plugged in</string>
+</resources>

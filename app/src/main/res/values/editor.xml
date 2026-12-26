@@ -1,0 +1,27 @@
+<resources>
+    <string name="editor_new">Add server</string>
+    <string name="editor_edit">Edit server</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_name">Display name</string>
+    <string name="editor_host">Host or IPv4 address</string>
+    <string name="editor_port">TCP port</string>
+    <string name="editor_connection_hint">Choose a port that accepts connections on this server.</string>
+    <string name="editor_metrics">Metrics</string>
+    <string name="editor_metrics_url">HTTPS endpoint</string>
+    <string name="editor_metrics_hint">Optional. Leave blank to check availability only.</string>
+    <string name="editor_wake">Wake-on-LAN</string>
+    <string name="editor_wake_hint">Optional. Enter the MAC address of the server’s network adapter to enable wake requests.</string>
+    <string name="editor_mac">MAC address</string>
+    <string name="editor_broadcast">Broadcast address</string>
+    <string name="editor_broadcast_hint">Leave blank to detect the local broadcast address.</string>
+    <string name="editor_invalid_name">Enter a display name.</string>
+    <string name="editor_invalid_host">Enter a hostname or IPv4 address without a port.</string>
+    <string name="editor_invalid_port">Use a port from 1 to 65535.</string>
+    <string name="editor_invalid_metrics">Use an HTTPS URL without credentials, query parameters or a fragment.</string>
+    <string name="editor_invalid_mac">Enter a unicast MAC address with six pairs separated by colons or hyphens.</string>
+    <string name="editor_invalid_broadcast">Enter an IPv4 address and a MAC address above.</string>
+    <string name="editor_remove">Remove server</string>
+    <string name="editor_remove_confirm">Remove “%1$s” from this device? The server will keep running.</string>
+    <string name="editor_remove_action">Remove</string>
+</resources>
