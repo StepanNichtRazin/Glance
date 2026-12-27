@@ -1,0 +1,21 @@
+<resources>
+    <string name="metrics_credentials_hint">Use a read-only account for protected metrics. Changing the endpoint clears saved credentials.</string>
+    <string name="metrics_username">Metrics username</string>
+    <string name="metrics_password">Metrics password</string>
+    <string name="metrics_invalid_login">Enter both fields. The username cannot contain a colon.</string>
+    <string name="login_clear">Remove saved credentials</string>
+    <string name="login_restore">Undo removal</string>
+    <string name="metrics_sign_in">Check the metrics username and password in server settings.</string>
+    <string name="metrics_denied">This network or account cannot access metrics.</string>
+    <string name="metrics_reenter">Saved credentials unavailable. Enter them again in server settings.</string>
+    <string name="disk_used">Disk usage</string>
+    <string name="swap_used">Swap usage</string>
+    <string name="download_rate">Received</string>
+    <string name="upload_rate">Sent</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="load_one">Load average (1 min)</string>
+    <string name="uptime">Uptime</string>
+    <string name="uptime_format">%1$d d %2$d h %3$d min</string>
+    <string name="more_metrics">More metrics</string>
+    <string name="less_metrics">Show less</string>
+</resources>

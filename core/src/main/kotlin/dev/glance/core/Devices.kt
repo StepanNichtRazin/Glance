@@ -11,6 +11,7 @@ data class DeviceProfile(
     val mac: String? = null,
     val broadcast: String? = null,
     val metricsUrl: String? = null,
+    val protectedLogin: ProtectedLogin? = null,
 )
 
 data class DeviceHealth(
@@ -29,12 +30,22 @@ data class Metrics(
     val memoryPercent: Double?,
     val temperatureC: Double?,
     val sampledAtEpochMs: Long,
+    val diskPercent: Double? = null,
+    val swapPercent: Double? = null,
+    val batteryPercent: Double? = null,
+    val rxBytesPerSec: Double? = null,
+    val txBytesPerSec: Double? = null,
+    val load1: Double? = null,
+    val uptimeSeconds: Double? = null,
+    val gpuTemperatureC: Double? = null,
+    val nvme0TemperatureC: Double? = null,
+    val nvme1TemperatureC: Double? = null,
 )
 
 interface ProfileStore {
     val profiles: Flow<List<DeviceProfile>>
 
-    suspend fun upsert(profile: DeviceProfile)
+    suspend fun upsert(profile: DeviceProfile, login: LoginChange = LoginChange.Keep)
 
     suspend fun remove(id: String)
 }

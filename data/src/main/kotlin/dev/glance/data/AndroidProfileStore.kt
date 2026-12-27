@@ -2,7 +2,9 @@ package dev.glance.data
 
 import android.content.Context
 import dev.glance.core.DeviceProfile
+import dev.glance.core.LoginChange
 import dev.glance.core.ProfileStore
+import dev.glance.core.ProtectedLogin
 import dev.glance.core.isValid
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +24,7 @@ import org.json.JSONObject
 class AndroidProfileStore(context: Context) : ProfileStore {
     private val app = context.applicationContext
     private val preferences by lazy { app.getSharedPreferences("device_profiles", Context.MODE_PRIVATE) }
+    private val loginVault = MetricsLogin()
     private val lock = Mutex()
     private val state = MutableStateFlow<List<DeviceProfile>?>(null)
     private var invalidStorage = false
@@ -31,11 +34,12 @@ class AndroidProfileStore(context: Context) : ProfileStore {
         emitAll(state.filterNotNull())
     }
 
-    override suspend fun upsert(profile: DeviceProfile) {
+    override suspend fun upsert(profile: DeviceProfile, login: LoginChange) {
         require(profile.isValid())
         update { devices ->
             val index = devices.indexOfFirst { it.id == profile.id }
-            if (index < 0) devices + profile else devices.toMutableList().apply { set(index, profile) }
+            val stored = profile.copy(protectedLogin = loginVault.updated(devices.getOrNull(index), profile, login))
+            if (index < 0) devices + stored else devices.toMutableList().apply { set(index, stored) }
         }
     }
 
@@ -88,6 +92,7 @@ private fun DeviceProfile.toJson() = JSONObject()
     .put("mac", mac)
     .put("broadcast", broadcast)
     .put("metricsUrl", metricsUrl)
+    .put("loginV1", protectedLogin?.encoded)
 
 private fun JSONObject.toProfile() = DeviceProfile(
     id = getString("id"),
@@ -97,4 +102,5 @@ private fun JSONObject.toProfile() = DeviceProfile(
     mac = opt("mac") as? String,
     broadcast = opt("broadcast") as? String,
     metricsUrl = opt("metricsUrl") as? String,
+    protectedLogin = (opt("loginV1") as? String)?.let(::ProtectedLogin),
 )

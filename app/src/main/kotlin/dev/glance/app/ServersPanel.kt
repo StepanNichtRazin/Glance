@@ -1,6 +1,7 @@
 package dev.glance.app
 
 import android.text.format.DateFormat
+import android.text.format.Formatter
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.glance.core.DeviceProfile
 import dev.glance.core.Metrics
+import dev.glance.core.MetricsIssue
 import java.io.IOException
 import java.util.Date
 import kotlinx.coroutines.delay
@@ -97,7 +99,7 @@ fun ServersPanel(model: DashboardModel) {
             ProfileEditor(
                 initial = original,
                 onDismiss = { if (!writing) editId = null },
-                onSave = { write { model.save(it) } },
+                onSave = { profile, login -> write { model.save(profile, login) } },
                 onDelete = { original?.let { write { model.remove(it) } } },
             )
         }
@@ -160,8 +162,18 @@ private fun ServerCard(
                 if (sample == null) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 } else {
-                    sample?.value?.let { Measurements(it, sample?.isStale() == true) }
-                        ?: Text(stringResource(R.string.metrics_failed), color = Amber)
+                    val reading = requireNotNull(sample)
+                    if (reading.value != null) {
+                        Measurements(reading.value, reading.isStale())
+                    } else {
+                        val label = when (reading.issue) {
+                            MetricsIssue.SIGN_IN -> R.string.metrics_sign_in
+                            MetricsIssue.FORBIDDEN -> R.string.metrics_denied
+                            MetricsIssue.KEY_UNAVAILABLE -> R.string.metrics_reenter
+                            null -> R.string.metrics_failed
+                        }
+                        Text(stringResource(label), color = Amber)
+                    }
                 }
             }
         }
@@ -210,7 +222,53 @@ private fun Measurements(metrics: Metrics, stale: Boolean) {
             }
         }
     }
+    ExtraMeasurements(metrics)
     val stamp = DateFormat.getTimeFormat(LocalContext.current).format(Date(metrics.sampledAtEpochMs))
     Text(if (stale) stringResource(R.string.stale) else stringResource(R.string.sampled, stamp),
         color = if (stale) Amber else Muted, fontSize = 13.sp)
+}
+
+@Composable
+private fun ExtraMeasurements(metrics: Metrics) {
+    val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val rows = buildList {
+        fun percent(label: Int, value: Double?) {
+            value?.let { add(resources.getString(label) to "%.1f%%".format(it)) }
+        }
+        fun rate(label: Int, value: Double?) {
+            value?.let {
+                val formatted = Formatter.formatShortFileSize(context, it.toLong())
+                add(resources.getString(label) to resources.getString(R.string.per_second, formatted))
+            }
+        }
+        percent(R.string.disk_used, metrics.diskPercent)
+        percent(R.string.swap_used, metrics.swapPercent)
+        percent(R.string.battery, metrics.batteryPercent)
+        rate(R.string.download_rate, metrics.rxBytesPerSec)
+        rate(R.string.upload_rate, metrics.txBytesPerSec)
+        metrics.load1?.let { add(resources.getString(R.string.load_one) to "%.2f".format(it)) }
+        metrics.uptimeSeconds?.toLong()?.let { seconds ->
+            val duration = resources.getString(
+                R.string.uptime_format, seconds / 86_400, seconds / 3_600 % 24, seconds / 60 % 60,
+            )
+            add(resources.getString(R.string.uptime) to duration)
+        }
+        metrics.gpuTemperatureC?.let { add("GPU" to "%.1f °C".format(it)) }
+        metrics.nvme0TemperatureC?.let { add("NVMe 0" to "%.1f °C".format(it)) }
+        metrics.nvme1TemperatureC?.let { add("NVMe 1" to "%.1f °C".format(it)) }
+    }
+    if (rows.isEmpty()) return
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { expanded = !expanded }) {
+        Text(stringResource(if (expanded) R.string.less_metrics else R.string.more_metrics))
+    }
+    if (expanded) {
+        rows.forEach { (label, value) ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(label, color = Muted, modifier = Modifier.weight(1f))
+                Text(value, color = Paper)
+            }
+        }
+    }
 }

@@ -35,19 +35,22 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.glance.core.DeviceProfile
 import dev.glance.core.Field
+import dev.glance.core.LoginChange
 import dev.glance.core.invalidFields
+import dev.glance.core.validLogin
 import java.util.UUID
 
 @Composable
 fun ProfileEditor(
     initial: DeviceProfile?,
     onDismiss: () -> Unit,
-    onSave: (DeviceProfile) -> Unit,
+    onSave: (DeviceProfile, LoginChange) -> Unit,
     onDelete: () -> Unit,
 ) {
     val id = rememberSaveable(initial?.id) { initial?.id ?: UUID.randomUUID().toString() }
@@ -55,6 +58,13 @@ fun ProfileEditor(
     var host by rememberSaveable(id) { mutableStateOf(initial?.host.orEmpty()) }
     var port by rememberSaveable(id) { mutableStateOf(initial?.port?.toString().orEmpty()) }
     var url by rememberSaveable(id) { mutableStateOf(initial?.metricsUrl.orEmpty()) }
+    var username by remember(id, url) { mutableStateOf("") }
+    var password by remember(id, url) { mutableStateOf("") }
+    var clearLogin by remember(id, url) { mutableStateOf(false) }
+    val hasStoredLogin = initial?.protectedLogin != null && initial.metricsUrl == url.trim()
+    val replacing = username.isNotEmpty() || password.isNotEmpty()
+    val invalidLogin = replacing && !validLogin(username.trim(), password)
+    val loginFocus = remember { FocusRequester() }
     var mac by rememberSaveable(id) { mutableStateOf(initial?.mac.orEmpty()) }
     var broadcast by rememberSaveable(id) { mutableStateOf(initial?.broadcast.orEmpty()) }
     var submitted by rememberSaveable(id) { mutableStateOf(false) }
@@ -99,8 +109,13 @@ fun ProfileEditor(
                         onClick = {
                             submitted = true
                             val firstError = fields.firstOrNull { it.key in errors }
-                            if (firstError == null) onSave(draft)
-                            else focus.getValue(firstError.key).requestFocus()
+                            when {
+                                firstError != null -> focus.getValue(firstError.key).requestFocus()
+                                invalidLogin -> loginFocus.requestFocus()
+                                replacing -> onSave(draft, LoginChange.Replace(username.trim(), password))
+                                clearLogin -> onSave(draft, LoginChange.Remove)
+                                else -> onSave(draft, LoginChange.Keep)
+                            }
                         },
                     ) { Text(stringResource(R.string.editor_save)) }
                 }
@@ -144,6 +159,44 @@ fun ProfileEditor(
                         )
                         when (input.key) {
                             Field.PORT -> Hint(R.string.editor_connection_hint)
+                            Field.METRICS_URL -> if (url.isNotBlank()) {
+                                Hint(R.string.metrics_credentials_hint)
+                                if (hasStoredLogin && !replacing) {
+                                    TextButton(onClick = { clearLogin = !clearLogin }) {
+                                        Text(stringResource(if (clearLogin) R.string.login_restore else R.string.login_clear))
+                                    }
+                                }
+                                OutlinedTextField(
+                                    value = username,
+                                    onValueChange = { username = it },
+                                    label = { Text(stringResource(R.string.metrics_username)) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(18.dp),
+                                    keyboardOptions = KeyboardOptions(
+                                        autoCorrectEnabled = false,
+                                        imeAction = ImeAction.Next,
+                                    ),
+                                    modifier = Modifier.fillMaxWidth().focusRequester(loginFocus).testTag("metricsUser"),
+                                )
+                                OutlinedTextField(
+                                    value = password,
+                                    onValueChange = { password = it },
+                                    label = { Text(stringResource(R.string.metrics_password)) },
+                                    singleLine = true,
+                                    visualTransformation = PasswordVisualTransformation(),
+                                    shape = RoundedCornerShape(18.dp),
+                                    isError = submitted && invalidLogin,
+                                    supportingText = if (submitted && invalidLogin) {
+                                        { Text(stringResource(R.string.metrics_invalid_login)) }
+                                    } else null,
+                                    keyboardOptions = KeyboardOptions(
+                                        autoCorrectEnabled = false,
+                                        keyboardType = KeyboardType.Password,
+                                        imeAction = ImeAction.Next,
+                                    ),
+                                    modifier = Modifier.fillMaxWidth().testTag("metricsPassword"),
+                                )
+                            }
                             Field.BROADCAST -> Hint(R.string.editor_broadcast_hint)
                             else -> Unit
                         }

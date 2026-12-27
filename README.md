@@ -8,7 +8,7 @@ A desk clock and infrastructure dashboard for Android phones and tablets. Swipe 
 
 1. Open **Display** in the top right to dim the screen, toggle seconds or keep the screen on while connected to power. These controls apply only to the app window.
 2. Open **Servers → Add server**. Choose a name, a hostname or IPv4 address, and a TCP port that accepts connections. A successful connection shows the port latency in milliseconds. An unreachable port can also mean a firewall, an offline service or a missing network route.
-3. For CPU, memory and temperature, supply an optional [HTTPS metrics endpoint](docs/metrics.md). It can run independently of the monitored host.
+3. Add an optional [HTTPS metrics endpoint](docs/metrics.md) to show CPU, memory, temperatures, storage, network traffic and uptime. It can run independently of the monitored host. If it requires HTTP Basic authentication, enter a dedicated read-only username and password in the profile.
 4. For **Wake**, enter the target Ethernet adapter's MAC address. Leave the broadcast field empty to derive it from the active LAN. Enable Wake-on-LAN in the target firmware and OS first.
 5. The **Device** page describes the phone or tablet running Glance. Its battery temperature and storage counters are local measurements.
 
@@ -16,7 +16,7 @@ The app starts with an empty server list. It does not require root, an account o
 
 ## Timing and network boundaries
 
-Device readings refresh every ten seconds with Glance in the foreground. Visible server cards poll TCP and HTTPS independently, waiting twenty seconds after each result. The application does not listen for remote commands or operate a background wake service.
+Device readings refresh every ten seconds with Glance in the foreground. Visible server cards poll TCP and HTTPS independently, waiting twenty seconds after each result. A 401 response or an unreadable saved login pauses metrics polling until the flow restarts. The application does not listen for remote commands or operate a background wake service.
 
 Wake sends three 102-byte magic packets to UDP port 9 on the active Wi-Fi or Ethernet subnet. A manually entered broadcast address must match that network. VPN and mobile connections are excluded. The app probes the configured TCP port again after six seconds. Packet transmission alone cannot confirm a successful wake.
 

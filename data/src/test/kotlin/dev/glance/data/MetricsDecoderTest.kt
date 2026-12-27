@@ -13,6 +13,17 @@ class MetricsDecoderTest {
     }
 
     @Test
+    fun extendedFieldsAreOptionalAndValidateUnits() {
+        val payload = """{"sampledAtEpochMs":1,"rxBytesPerSec":55.5,"uptimeSeconds":120,"load1":0.2,"batteryPercent":null}"""
+        val result = parseMetrics(payload, 1)
+        assertEquals(55.5, result.rxBytesPerSec)
+        assertEquals(120.0, result.uptimeSeconds)
+        assertEquals(0.2, result.load1)
+        assertEquals(null, result.batteryPercent)
+        assertThrows(Exception::class.java) { parseMetrics(payload.replace("55.5", "-1"), 1) }
+    }
+
+    @Test
     fun rejectsMissingOrMisleadingTime() {
         for (timestamp in listOf("0", "-1", "300002", "0.5", "null", "\"1\"")) {
             assertThrows(Exception::class.java) {

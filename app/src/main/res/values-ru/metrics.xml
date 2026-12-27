@@ -1,0 +1,21 @@
+<resources>
+    <string name="metrics_credentials_hint">Для защищённых метрик используйте учётную запись с доступом на чтение. При смене адреса логин и пароль сбросятся.</string>
+    <string name="metrics_username">Логин для метрик</string>
+    <string name="metrics_password">Пароль для метрик</string>
+    <string name="metrics_invalid_login">Заполните оба поля. В логине не должно быть двоеточия.</string>
+    <string name="login_clear">Удалить сохранённые данные входа</string>
+    <string name="login_restore">Отменить удаление</string>
+    <string name="metrics_sign_in">Проверьте логин и пароль для метрик в настройках сервера.</string>
+    <string name="metrics_denied">Доступ к метрикам закрыт для этой сети или учётной записи.</string>
+    <string name="metrics_reenter">Сохранённые данные входа недоступны. Введите их заново в настройках сервера.</string>
+    <string name="disk_used">Занято на диске</string>
+    <string name="swap_used">Использование подкачки</string>
+    <string name="download_rate">Приём</string>
+    <string name="upload_rate">Передача</string>
+    <string name="per_second">%1$s/с</string>
+    <string name="load_one">Средняя нагрузка за 1 мин</string>
+    <string name="uptime">Время работы</string>
+    <string name="uptime_format">%1$d дн. %2$d ч %3$d мин</string>
+    <string name="more_metrics">Ещё метрики</string>
+    <string name="less_metrics">Свернуть</string>
+</resources>

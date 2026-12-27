@@ -13,6 +13,8 @@ import dev.glance.core.DeviceHealth
 import dev.glance.core.DeviceMonitor
 import dev.glance.core.DeviceProfile
 import dev.glance.core.Metrics
+import dev.glance.core.MetricsAccessException
+import dev.glance.core.MetricsIssue
 import dev.glance.core.isValid
 import dev.glance.core.magicPacket
 import java.io.IOException
@@ -38,6 +40,7 @@ class AndroidDeviceMonitor(context: Context) : DeviceMonitor {
     private val activity = requireNotNull(app.getSystemService(ActivityManager::class.java))
     private val connectivity = requireNotNull(app.getSystemService(ConnectivityManager::class.java))
 
+    private val loginVault = MetricsLogin()
     private val http by lazy {
         OkHttpClient.Builder()
             .connectTimeout(CONNECT_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)
@@ -91,8 +94,12 @@ class AndroidDeviceMonitor(context: Context) : DeviceMonitor {
     override suspend fun metrics(profile: DeviceProfile): Result<Metrics> = onNetwork {
         require(profile.isValid())
         val endpoint = metricsEndpoint(requireNotNull(profile.metricsUrl))
-        val request = Request.Builder().url(endpoint).header("Accept", "application/json").build()
+        val request = Request.Builder().url(endpoint).header("Accept", "application/json").apply {
+            loginVault.authorization(profile)?.let { header("Authorization", it) }
+        }.build()
         http.newCall(request).execute().use { response ->
+            if (response.code == 401) throw MetricsAccessException(MetricsIssue.SIGN_IN)
+            if (response.code == 403) throw MetricsAccessException(MetricsIssue.FORBIDDEN)
             if (response.code != 200) throw IOException("Metrics endpoint returned status ${response.code}")
             val body = response.body ?: throw IOException("Missing response body")
             if (body.contentLength() > MAX_METRICS_BYTES) {
