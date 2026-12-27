@@ -110,7 +110,25 @@ class AndroidDeviceMonitor(context: Context) : DeviceMonitor {
         }
     }
 
-    override suspend fun wake(profile: DeviceProfile): Result<Unit> = onNetwork {
+    override suspend fun wake(profile: DeviceProfile): Result<Unit> {
+        val current = connectivity.activeNetwork
+        if (current != null && connectivity.getNetworkCapabilities(current)
+                ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+        ) {
+            return try {
+                val local = LocalWake.select(app, profile) ?: throw IOException("No matching local link")
+                local.send()
+                Result.success(Unit)
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+        }
+        return wakeWithoutVpn(profile)
+    }
+
+    private suspend fun wakeWithoutVpn(profile: DeviceProfile): Result<Unit> = onNetwork {
         require(profile.isValid())
         val payload = magicPacket(requireNotNull(profile.mac))
         val network = connectivity.activeNetwork ?: throw IOException("No active network")

@@ -1,0 +1,24 @@
+<resources>
+    <string name="remote_title">Mac access</string>
+    <string name="remote_intro">Connect both devices to Tailscale. Commands work while Glance is visible on the unlocked phone.</string>
+    <string name="remote_enabled">Accept commands</string>
+    <string name="remote_verify">Confirm the change to Mac access</string>
+    <string name="remote_lock">Set a PIN or password for the Android lock screen first.</string>
+    <string name="remote_vpn">Waiting for the Tailscale connection on this phone.</string>
+    <string name="remote_failed">Secure access could not be configured. Check the network and restart Glance.</string>
+    <string name="remote_pair">Pair Mac</string>
+    <string name="remote_pair_help">Enter the Android address, fingerprint and code in Glance Remote on your Mac. The code expires in two minutes. Keep it private.</string>
+    <string name="remote_cancel">Cancel pairing</string>
+    <string name="remote_revoke">Revoke Mac access</string>
+    <string name="remote_wake">Wake over LAN</string>
+    <string name="remote_profiles">Add a server with a local IPv4 and MAC address in Servers.</string>
+    <string name="remote_local_error">Use an IPv4 on the current Wi-Fi or Ethernet network and a server MAC address.</string>
+    <string name="remote_cameras">Phone cameras</string>
+    <string name="remote_privacy">Allow the Mac to view either camera for the selected time. No audio or recording. Leaving Glance or locking the screen cancels access.</string>
+    <string name="remote_permission">Camera permission was denied.</string>
+    <string name="remote_hours">%1$d h</string>
+    <string name="remote_armed">Cameras · %1$d min</string>
+    <string name="remote_stop">Disable cameras</string>
+    <string name="remote_front">Front camera</string>
+    <string name="remote_back">Rear camera</string>
+</resources>

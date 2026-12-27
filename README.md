@@ -14,11 +14,15 @@ A desk clock and infrastructure dashboard for Android phones and tablets. Swipe 
 
 The app starts with an empty server list. It does not require root, an account or a hosted backend. It does not collect analytics.
 
+## Optional Mac companion
+
+[Glance Remote](docs/remote.md) lets a paired Mac request Wake-on-LAN through a visible Android dashboard. You can also authorize a time-limited preview of either phone camera. Both capabilities start disabled. Setup requires a private VPN and local confirmation on the phone.
+
 ## Timing and network boundaries
 
-Device readings refresh every ten seconds with Glance in the foreground. Visible server cards poll TCP and HTTPS independently, waiting twenty seconds after each result. A 401 response or an unreadable saved login pauses metrics polling until the flow restarts. The application does not listen for remote commands or operate a background wake service.
+Device readings refresh every ten seconds with Glance in the foreground. Visible server cards poll TCP and HTTPS independently, waiting twenty seconds after each result. A 401 response or an unreadable saved login pauses metrics polling until the flow restarts. Remote commands require explicit enablement and a foreground dashboard. Glance has no background wake service.
 
-Wake sends three 102-byte magic packets to UDP port 9 on the active Wi-Fi or Ethernet subnet. A manually entered broadcast address must match that network. VPN and mobile connections are excluded. The app probes the configured TCP port again after six seconds. Packet transmission alone cannot confirm a successful wake.
+Wake sends three 102-byte magic packets to UDP port 9 on the active Wi-Fi or Ethernet subnet. A manually entered broadcast address must match that network. Mobile connections are excluded. With a split VPN, use a literal private IPv4 on the local link and keep the target subnet outside the VPN routes. The app probes the configured TCP port again after six seconds. Packet transmission alone cannot confirm a successful wake.
 
 Profiles and display preferences live in private application storage and are excluded from Android backup. Use only endpoints and devices you trust. Do not put keys or tokens in URLs. TCP probes transmit no application data. The optional HTTPS endpoint receives a GET when the card is visible.
 
@@ -37,7 +41,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Use a d
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-The instrumentation suite checks navigation, display settings, validation, profile persistence, a real TCP handshake on loopback, and deletion. It does not send wake packets. CI builds the test APK and runs JVM tests and Android lint. Connected tests run separately.
+The instrumentation suite checks navigation, display settings, validation, profile persistence, a real TCP handshake on loopback, and deletion. The default suite also verifies a pinned TLS handshake. Sending a synthetic wake packet and testing virtual cameras require opt-in emulator fixtures. CI builds the test APK and runs JVM tests and Android lint. Connected tests run separately.
 
 ## Structure
 

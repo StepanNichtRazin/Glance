@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.content.edit
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.glance.app.remote.RemoteControls
 import dev.glance.data.AndroidDeviceMonitor
 import dev.glance.data.AndroidProfileStore
 import kotlinx.coroutines.launch
@@ -91,6 +92,7 @@ private fun Dashboard(model: DashboardModel, window: android.view.Window) {
             Text(stringResource(R.string.app_name), fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.6).sp, color = Paper)
             Spacer(Modifier.weight(1f))
+            RemoteControls(model)
             IconButton(onClick = { options = true }, modifier = Modifier.testTag("display")) {
                 Mark(Glyph.Sliders, Paper, 23.dp, stringResource(R.string.options))
             }

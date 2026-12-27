@@ -1,0 +1,24 @@
+<resources>
+    <string name="remote_title">Доступ с Mac</string>
+    <string name="remote_intro">Подключите оба устройства к Tailscale. Команды доступны, пока Glance открыт на разблокированном экране.</string>
+    <string name="remote_enabled">Принимать команды</string>
+    <string name="remote_verify">Подтвердите изменение доступа с Mac</string>
+    <string name="remote_lock">Сначала задайте PIN-код или пароль блокировки Android.</string>
+    <string name="remote_vpn">Ожидаем подключение к Tailscale на телефоне.</string>
+    <string name="remote_failed">Не удалось настроить защищённое соединение. Проверьте сеть и перезапустите Glance.</string>
+    <string name="remote_pair">Привязать Mac</string>
+    <string name="remote_pair_help">Введите адрес Android, отпечаток и код в Glance Remote на своём Mac. Код действует две минуты. Не передавайте его другим.</string>
+    <string name="remote_cancel">Отменить привязку</string>
+    <string name="remote_revoke">Отозвать доступ Mac</string>
+    <string name="remote_wake">Пробуждение по сети</string>
+    <string name="remote_profiles">Добавьте сервер с локальным IPv4 и MAC-адресом в разделе «Серверы».</string>
+    <string name="remote_local_error">Нужен IPv4 из текущей сети Wi-Fi или Ethernet и MAC-адрес сервера.</string>
+    <string name="remote_cameras">Камеры телефона</string>
+    <string name="remote_privacy">На выбранное время разрешите Mac открывать обе камеры по очереди. Без звука и записи. Сворачивание Glance или блокировка экрана отменяет разрешение.</string>
+    <string name="remote_permission">Системное разрешение камеры не получено.</string>
+    <string name="remote_hours">На %1$d ч</string>
+    <string name="remote_armed">Камеры · %1$d мин</string>
+    <string name="remote_stop">Отключить камеры</string>
+    <string name="remote_front">Фронтальная</string>
+    <string name="remote_back">Основная</string>
+</resources>
