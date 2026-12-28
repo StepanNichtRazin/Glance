@@ -4,6 +4,8 @@ Glance combines a desk clock, local device health and server monitoring. Add a s
 
 The dashboard works on its own. It starts with an empty server list and needs no hosted service, account or root access. Both interfaces are available in English and Russian.
 
+![Glance desk clock in landscape with the seconds scale and battery level](docs/clock.png)
+
 ## Components
 
 | Role | What it does | Current implementation |
@@ -16,7 +18,7 @@ The [shared protocol module](protocol) uses Kotlin Multiplatform. Its JVM and na
 
 ## Set up a dashboard
 
-1. Open **Display** to adjust brightness, toggle seconds or keep the screen on while connected to power. These controls affect the app window.
+1. Open **Display** to dim the clock, toggle seconds, hide the twilight landscape or keep the screen on while connected to power. These controls affect the app window.
 2. Open **Servers → Add server** and enter a name, hostname or IPv4 address, and TCP port. The latency measures the time to establish a TCP connection. An unreachable port can also indicate a firewall or missing network route.
 3. For CPU, memory, temperatures, storage, network traffic and uptime, supply an optional [HTTPS metrics endpoint](docs/metrics.md). It can run independently of the monitored server. Use a dedicated read-only login if the endpoint requires authentication.
 4. To enable **Wake**, enter the MAC address of the target network adapter. Enable Wake-on-LAN in the target firmware and operating system. Leave the broadcast field empty to derive it from the local network.

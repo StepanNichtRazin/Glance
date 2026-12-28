@@ -42,12 +42,29 @@ class DashboardTest {
         val title = compose.activity.getString(R.string.display_prefs)
         compose.onNodeWithTag("display").performClick()
         compose.onNodeWithText(title).assertIsDisplayed()
-        for (resource in listOf(R.string.stay, R.string.seconds, R.string.dim)) {
+        for (resource in listOf(R.string.stay, R.string.seconds, R.string.landscape_art, R.string.dim)) {
             compose.onNodeWithText(compose.activity.getString(resource)).assertExists()
         }
         compose.onNodeWithText(compose.activity.getString(R.string.done)).performClick()
         compose.onNodeWithText(title).assertDoesNotExist()
         compose.onNodeWithTag("tabClock").assertIsSelected()
+    }
+
+    @Test
+    fun artworkPreferenceSurvivesRecreation() {
+        val prefs = compose.activity.getSharedPreferences("display", 0)
+        val before = prefs.getBoolean("twilight", true)
+        val label = compose.activity.getString(R.string.landscape_art)
+        compose.onNodeWithTag("display").performClick()
+        compose.onNodeWithTag(label).performScrollTo().performClick()
+        try {
+            compose.activityRule.scenario.recreate()
+            compose.onNodeWithTag(label).assertExists()
+            assertEquals(!before, prefs.getBoolean("twilight", true))
+        } finally {
+            compose.onNodeWithTag(label).performScrollTo().performClick()
+        }
+        assertEquals(before, prefs.getBoolean("twilight", true))
     }
 
     @Test

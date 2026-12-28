@@ -4,20 +4,13 @@ import SwiftUI
 struct GlanceRemote: App {
     var body: some Scene {
         Window(String(localized: "app.name"), id: "remote") {
-            RemoteView()
-                .preferredColorScheme(.dark)
+            RemoteView().preferredColorScheme(.dark)
         }
-        .defaultSize(width: 640, height: 680)
+        .defaultSize(width: 870, height: 630)
         .windowResizability(.contentMinSize)
         .windowStyle(.hiddenTitleBar)
         .commands { CommandGroup(replacing: .newItem) {} }
     }
-}
-
-private enum Palette {
-    static let mint = Color(red: 0.59, green: 0.96, blue: 0.77)
-    static let ink = Color(red: 0.043, green: 0.063, blue: 0.078)
-    static let card = Color(red: 0.08, green: 0.115, blue: 0.137)
 }
 
 private struct RemoteView: View {
@@ -25,36 +18,16 @@ private struct RemoteView: View {
     @State private var removing = false
 
     var body: some View {
-        VStack(spacing: 18) {
-            HStack(spacing: 10) {
-                Image(systemName: "power.circle.fill")
-                    .font(.system(size: 26))
-                    .foregroundStyle(Palette.mint)
-                Text(verbatim: "Glance").font(.title2.bold())
-                Text(verbatim: "Remote").font(.title2).foregroundStyle(.secondary)
-                Spacer()
-                if model.pair != nil {
-                    Button(String(localized: "forget.action"), role: .destructive) { removing = true }
-                        .buttonStyle(.borderless)
-                        .foregroundStyle(.secondary)
-                }
-            }
+        Group {
             if model.busyLoading {
-                ProgressView().frame(maxHeight: .infinity)
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let pair = model.pair {
-                controls(pair)
+                ControlsView(model: model, host: pair.host) { removing = true }
             } else {
                 PairView(model: model)
             }
-            if !model.message.isEmpty {
-                Label(model.message, systemImage: "info.circle")
-                    .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
         }
-        .tint(Palette.mint)
-        .padding(.horizontal, 26).padding(.bottom, 24).padding(.top, 36)
-        .frame(minWidth: 550, minHeight: 610)
+        .frame(minWidth: 660, minHeight: 560)
         .background(Palette.ink.ignoresSafeArea())
         .onAppear { model.load() }
         .onDisappear { model.stop() }
@@ -70,118 +43,233 @@ private struct RemoteView: View {
             Text(String(localized: "forget.description"))
         }
     }
+}
 
-    private func controls(_ pair: Pairing) -> some View {
-        VStack(spacing: 16) {
+struct ControlsView: View {
+    @ObservedObject var model: Controller
+    let host: String
+    let forget: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            HStack {
+                Wordmark()
+                Spacer()
+                Button(String(localized: "forget.action"), role: .destructive, action: forget)
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Palette.muted)
+            }
+            Divider()
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(String(localized: "server.title")).font(.title3.bold())
-                        Label(String(format: String(localized: "server.via"), pair.host), systemImage: "network")
-                            .font(.system(.callout, design: .monospaced)).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(String(localized: "server.title")).sectionTitle()
+                        Label(String(format: String(localized: "server.via"), host), systemImage: "network")
+                            .monospacedDigit().foregroundStyle(Palette.muted)
                     }
                     Spacer()
                     Button { model.wake() } label: {
                         Label(String(localized: "server.wake"), systemImage: "power")
-                    }.primaryAction().disabled(model.waking)
+                            .padding(.horizontal, 22)
+                    }
+                    .buttonStyle(ActionStyle()).disabled(model.waking)
                 }
                 if !model.status.isEmpty {
                     Text(model.status).fixedSize(horizontal: false, vertical: true)
-                        .font(.callout).foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.muted).accessibilityAddTraits(.updatesFrequently)
                 }
-            }.panel()
+            }
 
-            VStack(spacing: 14) {
-                HStack {
-                    Text(String(localized: "camera.title")).font(.title3.bold())
-                    Spacer()
-                    if let lens = model.viewing {
-                        Label(lens == .front ? String(localized: "camera.front") : String(localized: "camera.back"), systemImage: "circle.fill")
-                            .font(.callout.bold()).foregroundStyle(Palette.mint)
+            HStack {
+                Text(String(localized: "camera.title")).sectionTitle()
+                Spacer()
+                if let lens = model.viewing {
+                    Label(lens == .front ? String(localized: "camera.front") : String(localized: "camera.back"), systemImage: "circle.fill")
+                        .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.apricot)
+                }
+            }.padding(.top, 4)
+            ZStack {
+                Palette.surface
+                if let image = model.image {
+                    Image(nsImage: image).resizable().scaledToFit().privacySensitive()
+                } else if model.viewing != nil {
+                    ProgressView(String(localized: "camera.starting"))
+                } else {
+                    VStack(spacing: 9) {
+                        Image(systemName: "video.slash").font(.system(size: 28, weight: .light))
+                            .foregroundStyle(Palette.sky)
+                        Text(String(localized: "camera.inactive")).fontWeight(.semibold)
+                        Text(String(localized: "camera.instructions"))
+                            .foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                    }.padding(16)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .frame(minHeight: 145)
+            HStack(spacing: 12) {
+                if model.viewing != nil {
+                    Button(role: .destructive) { model.stop() } label: {
+                        Label(String(localized: "camera.stop"), systemImage: "stop.fill")
+                            .padding(.horizontal, 30)
+                    }.buttonStyle(ActionStyle(tint: Palette.apricot))
+                } else {
+                    Button { model.watch(.back) } label: {
+                        Label(String(localized: "camera.back"), systemImage: "camera")
+                    }
+                    Button { model.watch(.front) } label: {
+                        Label(String(localized: "camera.front"), systemImage: "person.crop.rectangle")
                     }
                 }
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12).fill(Palette.ink)
-                    if let image = model.image {
-                        Image(nsImage: image).resizable().scaledToFit().privacySensitive()
-                    } else if model.viewing != nil {
-                        ProgressView(String(localized: "camera.starting"))
-                    } else {
-                        VStack(spacing: 12) {
-                            Image(systemName: "video.slash").font(.system(size: 30)).foregroundStyle(.secondary)
-                            Text(String(localized: "camera.inactive")).font(.headline)
-                            Text(String(localized: "camera.instructions"))
-                                .foregroundStyle(.secondary).multilineTextAlignment(.center)
-                        }.padding(16)
-                    }
-                }.clipShape(RoundedRectangle(cornerRadius: 12)).frame(minHeight: 145)
-                HStack(spacing: 12) {
-                    if model.viewing != nil {
-                        Button(role: .destructive) { model.stop() } label: {
-                            Label(String(localized: "camera.stop"), systemImage: "stop.fill")
-                        }.tint(.red).buttonStyle(.borderedProminent).controlSize(.large)
-                    } else {
-                        Button { model.watch(.back) } label: { Label(String(localized: "camera.back"), systemImage: "camera") }
-                        Button { model.watch(.front) } label: { Label(String(localized: "camera.front"), systemImage: "person.crop.rectangle") }
-                    }
-                }.controlSize(.large).disabled(model.stopping)
-            }.panel()
-            Label(String(localized: "camera.privacy"), systemImage: "lock")
-                .font(.callout).foregroundStyle(.secondary)
+            }.buttonStyle(.bordered).controlSize(.large).disabled(model.stopping)
+            if model.message.isEmpty {
+                Label(String(localized: "camera.privacy"), systemImage: "lock")
+                    .font(.system(size: 13)).foregroundStyle(Palette.muted)
+            } else {
+                Feedback(message: model.message)
+            }
         }
+        .padding(.horizontal, 36).padding(.bottom, 24).padding(.top, 38)
+        .remoteTheme()
     }
 }
 
-private struct PairView: View {
+struct PairView: View {
     @ObservedObject var model: Controller
     @State private var address = ""
     @State private var fingerprint = ""
     @State private var code = ""
+    @FocusState private var focused: Field?
+    private enum Field { case address, fingerprint, code }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(String(localized: "pair.title")).font(.system(size: 25, weight: .semibold))
-            Text(String(localized: "pair.instructions"))
-                .lineSpacing(3).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(String(localized: "pair.address")).fontWeight(.medium)
+        GeometryReader { window in
+            let sceneWidth = min(window.size.width * 0.39, window.size.width - 440)
+            HStack(spacing: 0) {
+                Twilight()
+                    .ignoresSafeArea()
+                    .frame(width: sceneWidth)
+                    .overlay(alignment: .topLeading) {
+                        Wordmark().padding(.leading, 24).padding(.top, 44)
+                    }
+                ScrollView {
+                    form.frame(minHeight: window.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .remoteTheme()
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(String(localized: "pair.title"))
+                    .font(.system(size: 32, weight: .semibold)).tracking(-0.9)
+                Text(String(localized: "pair.instructions")).lineSpacing(3)
+                    .foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            field(.address, String(localized: "pair.address"), icon: "network") {
                 TextField(String(localized: "pair.addressHint"), text: $address)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(String(localized: "pair.fingerprint")).fontWeight(.medium)
+            field(.fingerprint, String(localized: "pair.fingerprint"), icon: "checkmark.shield") {
                 TextField(String(localized: "pair.fingerprintHint"), text: $fingerprint)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(String(localized: "pair.code")).fontWeight(.medium)
+            field(.code, String(localized: "pair.code"), icon: "key") {
                 SecureField(String(localized: "pair.codeHint"), text: $code)
+                    .privacySensitive()
             }
-            Button {
-                let oneTimeCode = code
-                code = ""
-                Task { await model.connect(host: address, fingerprint: fingerprint, code: oneTimeCode) }
-            } label: {
-                Label(model.pairing ? String(localized: "pair.connecting") : String(localized: "pair.connect"), systemImage: "lock.shield")
+            if !model.message.isEmpty { Feedback(message: model.message) }
+            VStack(spacing: 14) {
+                Button {
+                    let oneTimeCode = code
+                    code = ""
+                    Task { await model.connect(host: address, fingerprint: fingerprint, code: oneTimeCode) }
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(model.pairing ? String(localized: "pair.connecting") : String(localized: "pair.connect"))
+                        Image(systemName: "arrow.right")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ActionStyle())
+                .keyboardShortcut(.defaultAction)
+                .disabled(address.isEmpty || code.isEmpty || fingerprint.isEmpty)
+                Label(String(localized: "pair.storage"), systemImage: "lock")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .primaryAction().keyboardShortcut(.defaultAction)
-            .disabled(address.isEmpty || code.isEmpty || fingerprint.isEmpty)
-            Label(String(localized: "pair.storage"), systemImage: "key")
-                .font(.callout).foregroundStyle(.secondary)
         }
-        .controlSize(.large)
-        .textFieldStyle(.roundedBorder)
+        .frame(maxWidth: 432, alignment: .leading)
+        .padding(32)
+        .frame(maxWidth: .infinity)
         .disabled(model.pairing)
-        .panel()
-        .frame(maxHeight: .infinity)
+    }
+
+    private func field<Content: View>(_ id: Field, _ label: String, icon: String, @ViewBuilder input: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(label).font(.system(size: 13, weight: .medium))
+                .accessibilityHidden(true)
+            HStack(spacing: 12) {
+                Image(systemName: icon).frame(width: 18)
+                    .foregroundStyle(focused == id ? Palette.sky : Palette.muted)
+                    .accessibilityHidden(true)
+                input().textFieldStyle(.plain)
+                    .monospacedDigit()
+                    .focused($focused, equals: id)
+                    .accessibilityLabel(label)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 44)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
+            .overlay {
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(focused == id ? Palette.sky : Palette.muted.opacity(0.20), lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { focused = id }
+        }
+    }
+}
+
+private struct ActionStyle: ButtonStyle {
+    var tint = Palette.sky
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reducedMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 15, weight: .semibold))
+            .frame(height: 44)
+            .foregroundStyle(Palette.ink)
+            .background(tint.opacity(enabled ? 1 : 0.69), in: RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
+            .scaleEffect(configuration.isPressed && !reducedMotion ? 0.985 : 1)
+            .animation(reducedMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+private struct Feedback: View {
+    let message: String
+    var body: some View {
+        Label(message, systemImage: "exclamationmark.circle")
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(Palette.apricot)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 private extension View {
-    func panel() -> some View {
-        padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 18))
+    func sectionTitle() -> some View {
+        font(.system(size: 21, weight: .semibold)).tracking(-0.45)
     }
-    func primaryAction() -> some View {
-        foregroundStyle(Palette.ink).fontWeight(.semibold).buttonStyle(.borderedProminent)
-            .tint(Palette.mint).controlSize(.large)
+    func remoteTheme() -> some View {
+        self.font(.system(size: 15))
+            .foregroundStyle(Palette.paper)
+            .tint(Palette.sky)
+            .background(Palette.ink.ignoresSafeArea())
     }
 }

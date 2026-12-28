@@ -37,4 +37,5 @@
     <string name="os_version">OS version %1$s</string>
     <string name="display_prefs">Clock and display</string>
     <string name="plugged">Plugged in</string>
+    <string name="landscape_art">Show twilight landscape</string>
 </resources>

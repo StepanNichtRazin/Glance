@@ -28,7 +28,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.glance.app.Amber
 import dev.glance.app.DashboardModel
-import dev.glance.app.Mint
+import dev.glance.app.Sky
 import dev.glance.app.Muted
 import dev.glance.app.R
 import dev.glance.core.DeviceProfile
@@ -144,11 +144,11 @@ internal fun RemoteControls(model: DashboardModel) {
     ) {
         if (session.enabled) {
             androidx.compose.foundation.Canvas(Modifier.size(7.dp)) {
-                drawCircle(if (session.address == null) Amber else Mint)
+                drawCircle(if (session.address == null) Amber else Sky)
             }
             Spacer(Modifier.width(6.dp))
         }
-        Text(stringResource(R.string.remote_action), color = if (session.enabled) Mint else Muted, maxLines = 1)
+        Text(stringResource(R.string.remote_action), color = if (session.enabled) Sky else Muted, maxLines = 1)
     }
 
     if (open) AlertDialog(
@@ -173,7 +173,7 @@ internal fun RemoteControls(model: DashboardModel) {
                 if (session.enabled && session.address == null) {
                     Text(stringResource(R.string.remote_vpn), color = Amber)
                 }
-                session.address?.let { Text(stringResource(R.string.remote_dashboard_address, it), color = Mint) }
+                session.address?.let { Text(stringResource(R.string.remote_dashboard_address, it), color = Sky) }
                 if (session.peer == null && session.address != null) {
                     val code = session.code
                     if (code == null) {
@@ -181,14 +181,14 @@ internal fun RemoteControls(model: DashboardModel) {
                     } else {
                         Text(stringResource(R.string.remote_pair_help))
                         Text(stringResource(R.string.remote_fingerprint), color = Muted)
-                        Text(session.fingerprint, fontFamily = FontFamily.Monospace, color = Mint)
+                        Text(session.fingerprint, fontFamily = FontFamily.Monospace, color = Sky)
                         Text(stringResource(R.string.remote_code), color = Muted)
                         Text(code, style = MaterialTheme.typography.headlineMedium, fontFamily = FontFamily.Monospace)
                         TextButton(onClick = session::cancelPairing) { Text(stringResource(R.string.remote_cancel)) }
                     }
                 }
                 session.peer?.let { peer ->
-                    Text(stringResource(R.string.remote_client_address, peer), color = Mint)
+                    Text(stringResource(R.string.remote_client_address, peer), color = Sky)
                     if (session.address != null) {
                         HorizontalDivider()
                         Text(stringResource(R.string.remote_wake), style = MaterialTheme.typography.titleMedium)

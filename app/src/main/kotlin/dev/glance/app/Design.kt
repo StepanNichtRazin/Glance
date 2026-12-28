@@ -16,21 +16,25 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 
-val Ink = Color(0xFF0B1014)
-val SurfaceColor = Color(0xFF161E24)
-val Border = Color(0xFF2C3941)
-val Paper = Color(0xFFF0F5F7)
-val Muted = Color(0xFFA3B0BA)
-val Mint = Color(0xFF97F6C5)
-val Lilac = Color(0xFFB7B6FF)
-val Amber = Color(0xFFFFC283)
+val Ink = Color(0xFF090F1E)
+val SurfaceColor = Color(0xFF141E33)
+val Border = Color(0xFF2C3B55)
+val Paper = Color(0xFFF4F7FF)
+val Muted = Color(0xFFABBAD4)
+val Sky = Color(0xFFAAC5FF)
+val Lilac = Color(0xFFBFAFFF)
+val Amber = Color(0xFFFFBC91)
+
+val Healthy = Color(0xFF82E2C3)
 
 val GlanceColors = darkColorScheme(
-    primary = Mint, onPrimary = Ink, secondary = Lilac, onSecondary = Ink,
+    primary = Sky, onPrimary = Ink, secondary = Lilac, onSecondary = Ink,
     surface = SurfaceColor, background = Ink, onSurface = Paper, onBackground = Paper,
-    surfaceContainerHigh = Color(0xFF1E292F), surfaceContainer = SurfaceColor,
-    onSurfaceVariant = Muted, outline = Color(0xFF61727B), outlineVariant = Border,
-    primaryContainer = Color(0xFF164032), onPrimaryContainer = Mint,
+    surfaceContainerHigh = Color(0xFF18253D), surfaceContainer = SurfaceColor,
+    onSurfaceVariant = Muted, outline = Color(0xFF7286A5), outlineVariant = Border,
+    surfaceContainerLow = Color(0xFF101A2D), surfaceContainerHighest = Border,
+    secondaryContainer = Border, onSecondaryContainer = Paper, surfaceTint = Sky,
+    primaryContainer = Color(0xFF24395E), onPrimaryContainer = Sky,
 )
 
 enum class Glyph { Brand, Clock, Device, Server, Sliders, Bolt, Plus, Edit, Refresh, Power }
@@ -51,7 +55,7 @@ fun Mark(glyph: Glyph, color: Color, dimension: Dp, label: String? = null) {
                 Glyph.Brand -> {
                     arc(0f, 315f, 3.2f)
                     line(21,12,14,12,3.2f)
-                    drawCircle(color,1.8f,Offset(8.8f,12f))
+                    drawCircle(Amber,1.8f,Offset(8.8f,12f))
                 }
                 Glyph.Clock -> {
                     drawCircle(color,9.5f,Offset(12f,12f), style = stroke)

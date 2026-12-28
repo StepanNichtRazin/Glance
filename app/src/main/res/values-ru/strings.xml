@@ -36,4 +36,5 @@
     <string name="os_version">Версия ОС %1$s</string>
     <string name="display_prefs">Часы и экран</string>
     <string name="plugged">От сети</string>
+    <string name="landscape_art">Сумеречный пейзаж</string>
 </resources>
