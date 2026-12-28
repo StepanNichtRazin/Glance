@@ -12,3 +12,12 @@ local.properties
 .DS_Store
 .env*
 *.pem
+.konan/
+*.p12
+*.pfx
+*.key
+*.mobileprovision
+*.app/
+*.xcuserstate
+xcuserdata/
+__pycache__/

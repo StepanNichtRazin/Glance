@@ -5,6 +5,7 @@ enum Keychain {
     private static let key: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: "dev.glance.remote.pairing",
+        // Immutable account identifier used by existing pairings since 0.3.0.
         kSecAttrAccount as String: "phone",
         kSecAttrSynchronizable as String: false
     ]

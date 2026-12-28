@@ -12,6 +12,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.LifecycleOwner
 import dev.glance.core.DeviceProfile
 import dev.glance.data.LocalWake
+import dev.glance.protocol.Command
+import dev.glance.protocol.Failure
+import dev.glance.protocol.Request
 import java.net.Inet4Address
 import java.security.SecureRandom
 import kotlinx.coroutines.CancellationException
@@ -125,7 +128,7 @@ internal class RemoteSession(
                         fingerprint = keys.fingerprint.take(24).chunked(4).joinToString(" ")
                     }
                 }) { ip, request ->
-                    if (server !== transport) Reply(error = "DISABLED") else handle(ip, request)
+                    if (server !== transport) Reply(error = Failure.DISABLED) else handle(ip, request)
                 }
             } catch (cancel: CancellationException) {
                 throw cancel
@@ -187,7 +190,7 @@ internal class RemoteSession(
         context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     private fun pair(ip: String, pin: String): Reply {
-        if (grant != null || pairing?.consume(pin, now()) != true) return Reply(error = "AUTH")
+        if (grant != null || pairing?.consume(pin, now()) != true) return Reply(error = Failure.AUTH)
         cancelPairing()
         fun secret() = ByteArray(32).apply(random::nextBytes).hex()
         val a = secret()
@@ -195,7 +198,7 @@ internal class RemoteSession(
         val next = Grant(ip, a.toByteArray().sha256Hex(), b.toByteArray().sha256Hex())
         if (!store.edit().putString("peer", next.peer).putString("wake", next.wakeHash)
                 .putString("camera", next.cameraHash).commit()
-        ) return Reply(error = "DISABLED")
+        ) return Reply(error = Failure.DISABLED)
         grant = next
         val version = generation
         return Reply("$a $b".toByteArray()) { version == generation }
@@ -204,27 +207,27 @@ internal class RemoteSession(
     private suspend fun handle(ip: String, request: Request): Reply {
         if (!active || !enabled || address == null || guard.isDeviceLocked || !guard.isDeviceSecure ||
             manager.overlay() != bound
-        ) return Reply(error = "DISABLED")
+        ) return Reply(error = Failure.DISABLED)
         if (request.command == Command.PAIR) return pair(ip, request.credential)
-        if (grant?.accepts(ip, request) != true) return Reply(error = "AUTH")
+        if (grant?.accepts(ip, request) != true) return Reply(error = Failure.AUTH)
         return when (request.command) {
             Command.FRONT, Command.BACK -> capture(request.command)
             Command.STOP -> { stop(); Reply() }
             Command.WAKE, Command.PROBE -> wakeRequest(request.command)
-            Command.PAIR -> Reply(error = "AUTH")
+            Command.PAIR -> Reply(error = Failure.AUTH)
         }
     }
 
     private suspend fun wakeRequest(command: Command): Reply {
-        val target = wake ?: return Reply(error = "DISABLED")
+        val target = wake ?: return Reply(error = Failure.DISABLED)
         return try {
             if (command == Command.WAKE) {
-                if (now() < nextWake) return Reply(error = "RATE")
+                if (now() < nextWake) return Reply(error = Failure.RATE)
                 nextWake = now() + 15_000
                 target.send()
                 Reply()
             } else {
-                if (now() < nextProbe) return Reply(error = "RATE")
+                if (now() < nextProbe) return Reply(error = Failure.RATE)
                 nextProbe = now() + 1_000
                 Reply((if (target.online()) "UP" else "DOWN").toByteArray())
             }
@@ -232,17 +235,17 @@ internal class RemoteSession(
             throw cancel
         } catch (_: Exception) {
             if (wake === target) select(null)
-            Reply(error = "NETWORK")
+            Reply(error = Failure.NETWORK)
         }
     }
 
     private var capturing = false
     private suspend fun capture(command: Command): Reply {
-        if (cameraUntil <= now() || !cameraAllowed()) return Reply(error = "DISABLED")
-        if (capturing) return Reply(error = "BUSY")
-        if (now() < nextFrame) return Reply(error = "RATE")
+        if (cameraUntil <= now() || !cameraAllowed()) return Reply(error = Failure.DISABLED)
+        if (capturing) return Reply(error = Failure.BUSY)
+        if (now() < nextFrame) return Reply(error = Failure.RATE)
         if (lens == null) viewerUntil = now() + 300_000
-        if (now() >= viewerUntil) { stop(); return Reply(error = "DISABLED") }
+        if (now() >= viewerUntil) { stop(); return Reply(error = Failure.DISABLED) }
         nextFrame = now() + 120
         lens = command
         lastFrame = now()
@@ -252,7 +255,7 @@ internal class RemoteSession(
             val result = camera.frame(command == Command.FRONT)
             lastFrame = now()
             if (version != generation || !cameraAllowed() || manager.overlay() != bound) {
-                Reply(error = "DISABLED")
+                Reply(error = Failure.DISABLED)
             } else {
                 Reply(result) { generation == version && cameraUntil > now() }
             }
@@ -260,7 +263,7 @@ internal class RemoteSession(
             throw cancel
         } catch (_: Exception) {
             stop()
-            Reply(error = "CAMERA")
+            Reply(error = Failure.CAMERA)
         } finally {
             capturing = false
         }

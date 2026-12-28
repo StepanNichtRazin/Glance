@@ -16,10 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -31,6 +32,7 @@ import dev.glance.app.Mint
 import dev.glance.app.Muted
 import dev.glance.app.R
 import dev.glance.core.DeviceProfile
+import dev.glance.protocol.Command
 import kotlinx.coroutines.delay
 
 private enum class Consent { CONNECT, PAIR, CAMERA, TARGET }
@@ -123,12 +125,30 @@ internal fun RemoteControls(model: DashboardModel) {
             modifier = Modifier.widthIn(max = 106.dp).semantics { contentDescription = "$status. $stop" },
             contentPadding = PaddingValues(horizontal = 4.dp),
         ) {
-            val short = if (session.lens == null) "${session.minutes}′" else status
+            val short = if (session.lens == null) stringResource(R.string.remote_remaining, session.minutes) else status
             Text("● $short ×", color = Amber, maxLines = 1, style = MaterialTheme.typography.labelSmall)
         }
     }
-    TextButton(onClick = { open = true }, modifier = Modifier.testTag("remote"), contentPadding = PaddingValues(horizontal = 4.dp)) {
-        Text(if (session.address == null) "Mac" else "● Mac", color = if (session.enabled) Mint else Muted)
+    val connection = stringResource(when {
+        !session.enabled -> R.string.remote_off
+        session.address == null -> R.string.remote_connecting
+        else -> R.string.remote_ready
+    })
+    TextButton(
+        onClick = { open = true },
+        modifier = Modifier.testTag("remote").semantics {
+            contentDescription = title
+            stateDescription = connection
+        },
+        contentPadding = PaddingValues(horizontal = 6.dp),
+    ) {
+        if (session.enabled) {
+            androidx.compose.foundation.Canvas(Modifier.size(7.dp)) {
+                drawCircle(if (session.address == null) Amber else Mint)
+            }
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(stringResource(R.string.remote_action), color = if (session.enabled) Mint else Muted, maxLines = 1)
     }
 
     if (open) AlertDialog(
@@ -153,25 +173,28 @@ internal fun RemoteControls(model: DashboardModel) {
                 if (session.enabled && session.address == null) {
                     Text(stringResource(R.string.remote_vpn), color = Amber)
                 }
-                if (session.address != null) Text("Android · ${session.address}", color = Mint)
+                session.address?.let { Text(stringResource(R.string.remote_dashboard_address, it), color = Mint) }
                 if (session.peer == null && session.address != null) {
                     val code = session.code
                     if (code == null) {
                         Button(onClick = { confirm(Consent.PAIR) }) { Text(stringResource(R.string.remote_pair)) }
                     } else {
                         Text(stringResource(R.string.remote_pair_help))
+                        Text(stringResource(R.string.remote_fingerprint), color = Muted)
                         Text(session.fingerprint, fontFamily = FontFamily.Monospace, color = Mint)
+                        Text(stringResource(R.string.remote_code), color = Muted)
                         Text(code, style = MaterialTheme.typography.headlineMedium, fontFamily = FontFamily.Monospace)
                         TextButton(onClick = session::cancelPairing) { Text(stringResource(R.string.remote_cancel)) }
                     }
                 }
-                if (session.peer != null) {
-                    Text("Mac · ${session.peer}", color = Mint)
+                session.peer?.let { peer ->
+                    Text(stringResource(R.string.remote_client_address, peer), color = Mint)
                     if (session.address != null) {
                         HorizontalDivider()
                         Text(stringResource(R.string.remote_wake), style = MaterialTheme.typography.titleMedium)
                         val eligible = profiles.filter { it.mac != null }
                         if (eligible.isEmpty()) Text(stringResource(R.string.remote_profiles), color = Muted)
+                        else Text(stringResource(R.string.remote_target), color = Muted)
                         eligible.forEach { profile ->
                             val current = session.selected == profile
                             OutlinedButton(onClick = {

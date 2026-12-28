@@ -4,21 +4,24 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import dev.glance.protocol.Failure
+import dev.glance.protocol.REMOTE_PORT
+import dev.glance.protocol.Request
 import java.net.Inet4Address
 import java.net.InetSocketAddress
+import java.net.Socket
 import java.security.KeyPairGenerator
 import java.security.KeyStore
-import java.security.spec.ECGenParameterSpec
-import java.util.Date
-import java.util.concurrent.ConcurrentHashMap
-import java.net.Socket
 import java.security.Principal
 import java.security.PrivateKey
 import java.security.cert.X509Certificate
-import javax.net.ssl.X509ExtendedKeyManager
+import java.security.spec.ECGenParameterSpec
+import java.util.Date
+import java.util.concurrent.ConcurrentHashMap
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLServerSocket
 import javax.net.ssl.SSLSocket
+import javax.net.ssl.X509ExtendedKeyManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -122,7 +125,7 @@ internal class RemoteTransport {
             peer.soTimeout = 2_500
             peer.startHandshake()
             val request = peer.inputStream.buffered().request()
-            val response = if (request == null) Reply(error = "REQUEST") else {
+            val response = if (request == null) Reply(error = Failure.REQUEST) else {
                 withContext(Dispatchers.Main.immediate) { handle(requireNotNull(peer.inetAddress.hostAddress), request) }
             }
             response.write(peer.outputStream)

@@ -9,19 +9,19 @@ enum RemoteError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .address: return "Введите IPv4 телефона из Tailscale в диапазоне 100.64.0.0 – 100.127.255.255."
-        case .pairing: return "Проверьте 24 символа отпечатка и 8 цифр кода на экране телефона."
-        case .keychain: return "Связка ключей недоступна. Проверьте доступ и повторите попытку."
-        case .certificate: return "Отпечаток не совпадает. Передача остановлена. Проверьте адрес и отпечаток на телефоне."
-        case .timeout, .network: return "Телефон не отвечает. Проверьте Tailscale и откройте Glance на телефоне."
-        case .invalidResponse: return "Некорректный ответ телефона."
-        case .denied("AUTH"): return "Доступ отклонён. Проверьте код или повторите сопряжение на телефоне."
-        case .denied("DISABLED"): return "Доступ выключен. Разрешите эту функцию в Glance на телефоне."
-        case .denied("BUSY"): return "Телефон занят. Попробуйте позже."
-        case .denied("RATE"): return "Слишком много запросов. Подождите перед повторной попыткой."
-        case .denied("CAMERA"): return "Камера недоступна. Проверьте разрешение на телефоне."
-        case .denied("NETWORK"): return "Проверьте домашнюю сеть телефона и профиль сервера."
-        case .denied: return "Телефон отклонил запрос."
+        case .address: return String(localized: "error.address")
+        case .pairing: return String(localized: "error.pairing")
+        case .keychain: return String(localized: "error.keychain")
+        case .certificate: return String(localized: "error.certificate")
+        case .timeout, .network: return String(localized: "error.network")
+        case .invalidResponse: return String(localized: "error.invalidResponse")
+        case .denied("AUTH"): return String(localized: "error.auth")
+        case .denied("DISABLED"): return String(localized: "error.disabled")
+        case .denied("BUSY"): return String(localized: "error.busy")
+        case .denied("RATE"): return String(localized: "error.rate")
+        case .denied("CAMERA"): return String(localized: "error.camera")
+        case .denied("NETWORK"): return String(localized: "error.lan")
+        case .denied: return String(localized: "error.denied")
         }
     }
 }
@@ -72,7 +72,7 @@ enum Operation: String {
     case wake = "WAKE", probe = "PROBE", front = "FRONT", back = "BACK", stop = "STOP"
 }
 
-struct Phone {
+struct DashboardClient {
     let endpoint: Endpoint
 
     func pair(fingerprint: String, code: String) async throws -> Pairing {

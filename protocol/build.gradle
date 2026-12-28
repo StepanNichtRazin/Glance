@@ -1,0 +1,14 @@
+plugins { id 'org.jetbrains.kotlin.multiplatform' }
+
+kotlin {
+    jvm {
+        compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
+    }
+    linuxX64()
+    macosArm64()
+    sourceSets {
+        commonTest.dependencies {
+            implementation kotlin('test')
+        }
+    }
+}

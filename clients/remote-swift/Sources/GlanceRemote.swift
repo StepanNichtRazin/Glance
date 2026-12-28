@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct GlanceRemote: App {
     var body: some Scene {
-        Window("Glance Remote", id: "remote") {
+        Window(String(localized: "app.name"), id: "remote") {
             RemoteView()
                 .preferredColorScheme(.dark)
         }
@@ -30,11 +30,11 @@ private struct RemoteView: View {
                 Image(systemName: "power.circle.fill")
                     .font(.system(size: 26))
                     .foregroundStyle(Palette.mint)
-                Text("Glance").font(.title2.bold())
-                Text("Remote").font(.title2).foregroundStyle(.secondary)
+                Text(verbatim: "Glance").font(.title2.bold())
+                Text(verbatim: "Remote").font(.title2).foregroundStyle(.secondary)
                 Spacer()
                 if model.pair != nil {
-                    Button("Забыть телефон", role: .destructive) { removing = true }
+                    Button(String(localized: "forget.action"), role: .destructive) { removing = true }
                         .buttonStyle(.borderless)
                         .foregroundStyle(.secondary)
                 }
@@ -63,11 +63,11 @@ private struct RemoteView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willMiniaturizeNotification)) { _ in model.stop() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { _ in model.stop() }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.screensDidSleepNotification)) { _ in model.stop() }
-        .alert("Забыть телефон?", isPresented: $removing) {
-            Button("Отмена", role: .cancel) {}
-            Button("Забыть", role: .destructive) { model.forget() }
+        .alert(String(localized: "forget.title"), isPresented: $removing) {
+            Button(String(localized: "common.cancel"), role: .cancel) {}
+            Button(String(localized: "forget.confirm"), role: .destructive) { model.forget() }
         } message: {
-            Text("Mac удалит ключи доступа. Для полного отзыва доступа удалите сопряжение в Glance на телефоне.")
+            Text(String(localized: "forget.description"))
         }
     }
 
@@ -76,13 +76,13 @@ private struct RemoteView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Домашний сервер").font(.title3.bold())
-                        Label(pair.host, systemImage: "iphone")
+                        Text(String(localized: "server.title")).font(.title3.bold())
+                        Label(String(format: String(localized: "server.via"), pair.host), systemImage: "network")
                             .font(.system(.callout, design: .monospaced)).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button { model.wake() } label: {
-                        Label("Разбудить", systemImage: "power")
+                        Label(String(localized: "server.wake"), systemImage: "power")
                     }.primaryAction().disabled(model.waking)
                 }
                 if !model.status.isEmpty {
@@ -93,10 +93,10 @@ private struct RemoteView: View {
 
             VStack(spacing: 14) {
                 HStack {
-                    Text("Камера телефона").font(.title3.bold())
+                    Text(String(localized: "camera.title")).font(.title3.bold())
                     Spacer()
                     if let lens = model.viewing {
-                        Label(lens == .front ? "Фронтальная" : "Основная", systemImage: "circle.fill")
+                        Label(lens == .front ? String(localized: "camera.front") : String(localized: "camera.back"), systemImage: "circle.fill")
                             .font(.callout.bold()).foregroundStyle(Palette.mint)
                     }
                 }
@@ -105,12 +105,12 @@ private struct RemoteView: View {
                     if let image = model.image {
                         Image(nsImage: image).resizable().scaledToFit().privacySensitive()
                     } else if model.viewing != nil {
-                        ProgressView("Подключаем камеру…")
+                        ProgressView(String(localized: "camera.starting"))
                     } else {
                         VStack(spacing: 12) {
                             Image(systemName: "video.slash").font(.system(size: 30)).foregroundStyle(.secondary)
-                            Text("Просмотр выключен").font(.headline)
-                            Text("Разрешите камеру на телефоне. Сеанс длится до 5 минут.")
+                            Text(String(localized: "camera.inactive")).font(.headline)
+                            Text(String(localized: "camera.instructions"))
                                 .foregroundStyle(.secondary).multilineTextAlignment(.center)
                         }.padding(16)
                     }
@@ -118,15 +118,15 @@ private struct RemoteView: View {
                 HStack(spacing: 12) {
                     if model.viewing != nil {
                         Button(role: .destructive) { model.stop() } label: {
-                            Label("Остановить", systemImage: "stop.fill")
+                            Label(String(localized: "camera.stop"), systemImage: "stop.fill")
                         }.tint(.red).buttonStyle(.borderedProminent).controlSize(.large)
                     } else {
-                        Button { model.watch(.back) } label: { Label("Основная", systemImage: "camera") }
-                        Button { model.watch(.front) } label: { Label("Фронтальная", systemImage: "person.crop.rectangle") }
+                        Button { model.watch(.back) } label: { Label(String(localized: "camera.back"), systemImage: "camera") }
+                        Button { model.watch(.front) } label: { Label(String(localized: "camera.front"), systemImage: "person.crop.rectangle") }
                     }
                 }.controlSize(.large).disabled(model.stopping)
             }.panel()
-            Label("Прямое соединение через Tailscale · Без звука и записи", systemImage: "lock")
+            Label(String(localized: "camera.privacy"), systemImage: "lock")
                 .font(.callout).foregroundStyle(.secondary)
         }
     }
@@ -140,31 +140,31 @@ private struct PairView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Подключите телефон").font(.system(size: 25, weight: .semibold))
-            Text("Подключите Mac и телефон к одной сети Tailscale. Откройте сопряжение в Glance на телефоне и перенесите данные с его экрана.")
+            Text(String(localized: "pair.title")).font(.system(size: 25, weight: .semibold))
+            Text(String(localized: "pair.instructions"))
                 .lineSpacing(3).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 6) {
-                Text("IPv4 телефона в Tailscale").fontWeight(.medium)
-                TextField("100.х.х.х", text: $address)
+                Text(String(localized: "pair.address")).fontWeight(.medium)
+                TextField(String(localized: "pair.addressHint"), text: $address)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("Отпечаток сертификата · 24 символа").fontWeight(.medium)
-                TextField("Шесть групп по четыре символа", text: $fingerprint)
+                Text(String(localized: "pair.fingerprint")).fontWeight(.medium)
+                TextField(String(localized: "pair.fingerprintHint"), text: $fingerprint)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("Одноразовый код · 8 цифр").fontWeight(.medium)
-                SecureField("Код телефона", text: $code)
+                Text(String(localized: "pair.code")).fontWeight(.medium)
+                SecureField(String(localized: "pair.codeHint"), text: $code)
             }
             Button {
                 let oneTimeCode = code
                 code = ""
                 Task { await model.connect(host: address, fingerprint: fingerprint, code: oneTimeCode) }
             } label: {
-                Label(model.pairing ? "Подключаем…" : "Подключить", systemImage: "lock.shield")
+                Label(model.pairing ? String(localized: "pair.connecting") : String(localized: "pair.connect"), systemImage: "lock.shield")
             }
             .primaryAction().keyboardShortcut(.defaultAction)
             .disabled(address.isEmpty || code.isEmpty || fingerprint.isEmpty)
-            Label("Ключи доступа сохранятся в Связке ключей Mac.", systemImage: "key")
+            Label(String(localized: "pair.storage"), systemImage: "key")
                 .font(.callout).foregroundStyle(.secondary)
         }
         .controlSize(.large)

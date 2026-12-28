@@ -31,7 +31,7 @@ final class Controller: ObservableObject {
         message = ""
         defer { pairing = false }
         do {
-            let client = Phone(endpoint: try Endpoint(host.trimmingCharacters(in: .whitespacesAndNewlines)))
+            let client = DashboardClient(endpoint: try Endpoint(host.trimmingCharacters(in: .whitespacesAndNewlines)))
             let credentials = try await client.pair(fingerprint: fingerprint, code: code)
             try Keychain.store(credentials)
             pair = credentials
@@ -54,29 +54,29 @@ final class Controller: ObservableObject {
     func wake() {
         guard let pair, !waking else { return }
         waking = true
-        status = "Отправляем запрос…"
+        status = String(localized: "wake.requesting")
         wakeTask = Task {
             defer { if !Task.isCancelled { waking = false } }
             var sent = false
             do {
-                let phone = Phone(endpoint: try Endpoint(pair.host))
-                _ = try await phone.send(.wake, with: pair)
+                let client = DashboardClient(endpoint: try Endpoint(pair.host))
+                _ = try await client.send(.wake, with: pair)
                 try Task.checkCancellation()
                 sent = true
-                status = "Пакет отправлен. Ждём ответа сервера…"
+                status = String(localized: "wake.waiting")
                 for delay in [15, 20] {
                     try await Task.sleep(for: .seconds(delay))
-                    let result = try await phone.send(.probe, with: pair)
+                    let result = try await client.send(.probe, with: pair)
                     try Task.checkCancellation()
                     if result == Data("UP".utf8) {
-                        status = "Сервер ответил на проверку TCP."
+                        status = String(localized: "wake.online")
                         return
                     }
                 }
-                status = "Пакет отправлен. Сервер пока не отвечает."
+                status = String(localized: "wake.offline")
             } catch {
                 if !Task.isCancelled {
-                    status = (sent ? "Пакет отправлен. " : "") + error.localizedDescription
+                    status = sent ? String(format: String(localized: "wake.probeError"), error.localizedDescription) : error.localizedDescription
                 }
             }
         }
@@ -90,15 +90,15 @@ final class Controller: ObservableObject {
             do {
                 try await Task.sleep(for: .seconds(300))
                 stop()
-                message = "Пять минут истекли. Просмотр завершён."
+                message = String(localized: "camera.expired")
             } catch {}
         }
         videoTask = Task {
             do {
-                let phone = Phone(endpoint: try Endpoint(pair.host))
+                let client = DashboardClient(endpoint: try Endpoint(pair.host))
                 while !Task.isCancelled {
                     let started = ContinuousClock.now
-                    let data = try await phone.send(lens, with: pair)
+                    let data = try await client.send(lens, with: pair)
                     try Task.checkCancellation()
                     guard let next = Self.frame(data) else { throw RemoteError.invalidResponse }
                     image = next
@@ -126,11 +126,11 @@ final class Controller: ObservableObject {
         Task {
             defer { stopping = false }
             do {
-                let phone = Phone(endpoint: try Endpoint(pair.host))
-                _ = try await phone.send(.stop, with: pair)
+                let client = DashboardClient(endpoint: try Endpoint(pair.host))
+                _ = try await client.send(.stop, with: pair)
             } catch {
                 if self.pair != nil && message.isEmpty {
-                    message = "Нет подтверждения остановки. Проверьте индикатор на телефоне."
+                    message = String(localized: "camera.unconfirmed")
                 }
             }
         }

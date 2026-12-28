@@ -1,5 +1,11 @@
 package dev.glance.app.remote
 
+import dev.glance.protocol.Capability
+import dev.glance.protocol.Failure
+import dev.glance.protocol.MAX_REQUEST_LINE
+import dev.glance.protocol.Request
+import dev.glance.protocol.isOverlayAddress
+import dev.glance.protocol.responseHeader
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.Inet4Address
@@ -7,27 +13,16 @@ import java.net.InetAddress
 import java.security.MessageDigest
 import java.security.SecureRandom
 
-internal const val REMOTE_PORT = 41473
-internal const val MAX_FRAME = 1_048_576
-internal enum class Command { PAIR, WAKE, PROBE, FRONT, BACK, STOP }
-internal class Request(val command: Command, val credential: String)
-
-internal fun InetAddress.isOverlay(): Boolean = this is Inet4Address &&
-    address[0].toInt() == 100 && (address[1].toInt() and 0xc0) == 0x40
+internal fun InetAddress.isOverlay(): Boolean = this is Inet4Address && isOverlayAddress(address)
 
 internal fun ByteArray.sha256Hex(): String = MessageDigest.getInstance("SHA-256").digest(this).hex()
 internal fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
 
 internal fun InputStream.request(): Request? {
     val line = StringBuilder()
-    while (line.length <= 70) {
+    while (line.length <= MAX_REQUEST_LINE) {
         val c = read()
-        if (c == 10) {
-            val (verb, secret) = line.split(' ', limit = 2).takeIf { it.size == 2 } ?: return null
-            val cmd = Command.entries.find { it.name == verb } ?: return null
-            val format = if (cmd == Command.PAIR) "[0-9]{8}" else "[0-9a-f]{64}"
-            return if (secret.matches(Regex(format))) Request(cmd, secret) else null
-        }
+        if (c == 10) return Request.parseLine(line.toString())
         if (c !in 32..126) return null
         line.append(c.toChar())
     }
@@ -36,18 +31,13 @@ internal fun InputStream.request(): Request? {
 
 internal class Reply(
     val bytes: ByteArray = byteArrayOf(),
-    val error: String? = null,
+    val error: Failure? = null,
     val valid: () -> Boolean = { true },
 ) {
     fun write(out: OutputStream) {
-        require(bytes.size <= MAX_FRAME)
-        val problem = if (valid()) error else "DISABLED"
-        if (problem != null) {
-            out.write("ERR $problem\n".toByteArray())
-        } else {
-            out.write("OK ${bytes.size}\n".toByteArray())
-            if (bytes.isNotEmpty() && valid()) out.write(bytes)
-        }
+        val problem = if (valid()) error else Failure.DISABLED
+        out.write(responseHeader(bytes.size, problem))
+        if (problem == null && bytes.isNotEmpty() && valid()) out.write(bytes)
         out.flush()
     }
 }
@@ -70,10 +60,10 @@ internal class PairingWindow(private val start: Long, random: SecureRandom) {
 internal class Grant(val peer: String, val wakeHash: String, val cameraHash: String) {
     fun accepts(address: String, request: Request): Boolean {
         if (address != peer) return false
-        val expected = when (request.command) {
-            Command.WAKE, Command.PROBE -> wakeHash
-            Command.FRONT, Command.BACK, Command.STOP -> cameraHash
-            Command.PAIR -> return false
+        val expected = when (request.command.capability) {
+            Capability.WAKE -> wakeHash
+            Capability.CAMERA -> cameraHash
+            Capability.PAIRING -> return false
         }
         return MessageDigest.isEqual(
             request.credential.toByteArray().sha256Hex().toByteArray(), expected.toByteArray(),

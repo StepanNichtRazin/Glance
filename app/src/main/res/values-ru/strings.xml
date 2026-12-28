@@ -33,7 +33,7 @@
     <string name="temperature">Температура</string>
     <string name="stale">Данные устарели</string>
     <string name="sampled">Замер в %1$s</string>
-    <string name="os_version">Android %1$s</string>
+    <string name="os_version">Версия ОС %1$s</string>
     <string name="display_prefs">Часы и экран</string>
     <string name="plugged">От сети</string>
 </resources>

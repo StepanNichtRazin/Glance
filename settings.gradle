@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = 'Glance'
-include ':app', ':core', ':data'
+include ':protocol', ':app', ':core', ':data'

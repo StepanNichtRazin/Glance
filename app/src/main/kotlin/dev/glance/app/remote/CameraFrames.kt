@@ -18,6 +18,7 @@ import androidx.camera.lifecycle.awaitInstance
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import dev.glance.protocol.MAX_FRAME
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicReference
@@ -157,7 +158,7 @@ private fun ImageProxy.jpeg(): ByteArray {
         try {
             val buffer = ByteArrayOutputStream(64 * 1024)
             check(upright.compress(Bitmap.CompressFormat.JPEG, 78, buffer))
-            check(buffer.size() in 1..1_048_576)
+            check(buffer.size() in 1..MAX_FRAME)
             return buffer.toByteArray()
         } finally {
             if (upright !== source) upright.recycle()

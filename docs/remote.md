@@ -1,24 +1,38 @@
 # Remote access
 
-Glance Remote is an optional macOS 14+ companion. [Build the Mac client](../mac/README.md) and connect both devices to the same private Tailscale network. The Android app must be visible and the phone unlocked. The Mac can be on another network. The phone needs a local Wi-Fi or Ethernet path to the sleeping host.
+Glance runs on the **dashboard**. Glance Remote is the **client**. The **server** is the machine the dashboard can wake. The dashboard and client communicate directly. The metrics service has no role in pairing or control.
 
-## Set up
+## Requirements
 
-1. Set a device PIN or password. Install [Tailscale on Android](https://tailscale.com/docs/install/android) and [on macOS](https://tailscale.com/docs/install/mac). Restrict access to TCP 41473 on the phone to the intended Mac using the [network policy](https://tailscale.com/docs/features/access-control/grants). Check existing broad permissions as well. Leave the phone on split routing so the server subnet stays local. Avoid port forwarding and public sharing.
-2. On Android, create a server with its private IPv4 address, TCP service port and unicast Ethernet MAC address. The broadcast address is optional. Configure the target for Wake-on-LAN before putting it to sleep.
-3. In Glance, open **Mac**, enable **Accept commands** and select **Pair Mac**. Confirm changes with the Android device credential. Read the phone address, six groups of four hexadecimal characters and eight-digit code directly from the protected dialog. Enter them into Glance Remote on your Mac. Never share them. If pairing fails after the phone accepted the code, revoke the existing grant and start over.
-4. Under **Wake over LAN**, explicitly select one server and confirm. A check mark identifies the permitted target. Use **Разбудить** on the Mac. The phone sends three magic packets and checks the chosen TCP port on demand. A slow boot may outlast the two checks. A successful TCP handshake confirms only that a listener answered.
-5. For optional live viewing, select one or eight hours on the phone. Grant Android camera permission and confirm the local prompt. The Mac can view one lens at a time during that window. Each preview ends after five minutes. Stop before switching lenses. Tap the amber indicator on Android to withdraw camera access immediately.
+- Use a trusted private VPN with an IPv4 address in `100.64.0.0/10` on each side. The dashboard checks that its active network is a VPN with a single matching address. It does not identify a VPN provider.
+- Restrict inbound TCP port 41473 on the dashboard to the intended client in the VPN policy. Do not publish this port or forward it on a router. A manual pairing step is still required.
+- Set a lock screen PIN or password on the dashboard. Keep Glance visible and the screen unlocked while accepting commands.
+- For wake requests, the dashboard needs a Wi-Fi or Ethernet link to the server. Keep that subnet outside the VPN routes. The client can be on a different network.
 
-## Boundaries and recovery
+## Pair a client
 
-- The listener runs on an IPv4 address in 100.64.0.0/10 on the active Android VPN. It checks address range and VPN transport, not the VPN provider identity. Use a trusted VPN. The Mac verifies the first 96 bits of the leaf SHA-256 fingerprint on pairing and pins the complete fingerprint for all later TLS connections.
-- Credentials are independent of metrics accounts. Pairing is single-use, expires after two minutes and permits five attempts. A successful exchange issues two random 256-bit bearer credentials for wake/probe and camera/stop. The Mac stores them in Keychain. Android stores their hashes and the peer IPv4 in private preferences. The server signing key lives in Android Keystore.
-- No arbitrary host, port or MAC is accepted over the wire. The local target is bound to the selected physical link, subnet and source address. Changing the server profile or losing the selected link can require reselecting it. Wake requests are limited to one every 15 seconds. The phone refuses ambiguous local routes and VPN routes covering the target or its broadcast.
-- The camera opens only on an authorized preview request. A visible indicator names the active lens. Leaving the app, locking the phone or losing the VPN ends camera access. The camera closes after five seconds without requests. Access for another preview remains available until the local grant expires or is withdrawn. No microphone permission, saved video or remote shell is involved. Someone with access to the receiving screen could still capture it.
-- Revoke a lost Mac on the phone and remove it from the private network. Forgetting the phone in the Mac app only removes local credentials. A changed overlay address or changed identity may require fresh pairing. After an Android process restart, re-enable access and reselect the wake target. Camera access always starts disabled.
-- The phone does not forward camera data or wake requests to the monitoring service. Glance does not provide unattended camera access after reboot. Use a dedicated display device in a location where everyone present agrees to viewing.
+1. Open **Remote** in Glance. Enable **Accept commands** and select **Pair client**. Confirm changes with the local device credential.
+2. Read the dashboard VPN address, 24-character certificate fingerprint and eight-digit code directly from the protected pairing dialog. Enter them in [Glance Remote](../clients/remote-swift/README.md) and choose **Pair**. The code is valid for two minutes and up to five attempts. Keep it private.
+3. Verify that **Client** shows the expected VPN address. The dashboard accepts a single paired client. If the exchange was interrupted after the dashboard accepted the code, revoke the existing pairing before starting over.
 
-## Verification
+## Allow a wake request
 
-Run the standard Gradle tests and the local [Swift transport tests](../mac/Tests/transport.py). Connected tests exercise a pinned TLS handshake on loopback. Camera and wake instrumentation are opt-in and limited to an isolated Android emulator. Use emulated cameras and the emulator LAN with its synthetic host at 10.0.2.2. Never grant the test app camera access on a personal device.
+In **Servers**, create a profile with the private IPv4 address, service port and unicast MAC address of the server. Under **Remote → Wake over LAN**, select that profile and confirm. A check mark identifies the current target. Select it again to withdraw permission.
+
+Choose **Wake** in the client. The dashboard sends three magic packets. The client then requests TCP checks after roughly 15 and 35 seconds. A successful handshake confirms that a listener answered. A slow boot can outlast both checks.
+
+The client cannot supply a host, port or hardware address. The dashboard checks the selected physical link, subnet and source address before sending. If the local network changes, verify the profile and select it again. Wait at least 15 seconds between wake requests.
+
+## Allow a live preview
+
+Under **Remote → Dashboard cameras**, choose one or eight hours and approve the local permission prompts. In the client, choose **Front** or **Rear**. Each preview lasts up to five minutes. Choose **Stop** before switching cameras. The indicator on the dashboard identifies the active camera. Tap it to withdraw camera access immediately.
+
+The camera opens on an authorized preview request. It closes after five seconds without requests. A new preview can start during the remaining grant period. Leaving Glance, locking the dashboard or losing the VPN ends the grant. Glance requests no microphone access and saves no frames to disk. Anyone who can see the receiving screen could capture it. Use a location where everyone present agrees to viewing.
+
+## Disable or revoke access
+
+- Turn off **Accept commands** to stop the listener. Restarting Glance requires enabling it again and reselecting a wake target. Camera access always starts disabled.
+- Choose **Revoke client access** on the dashboard to invalidate both credentials. Remove a lost client from the VPN too. **Forget dashboard** only deletes the local credentials on that client.
+- Changes to either VPN address or the dashboard certificate may require pairing again. Verify any unexpected changes on the dashboard before continuing.
+
+See the [protocol specification](remote-protocol.md) for wire formats, authentication and failure codes.

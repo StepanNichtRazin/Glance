@@ -11,14 +11,16 @@ import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.glance.app.MainActivity
 import dev.glance.app.R
+import dev.glance.protocol.Command
+import dev.glance.protocol.Failure
 import java.net.InetAddress
 import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLServerSocket
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
-import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.junit.Assert.*
@@ -30,7 +32,9 @@ class RemoteDeviceTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun controlsStartWithNoCameraOrAccess() {
+        compose.onNodeWithText(compose.activity.getString(R.string.remote_action)).assertExists()
         compose.onNodeWithTag("remote").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.remote_title)).assertExists()
         compose.onNodeWithText(compose.activity.getString(R.string.remote_enabled)).assertExists()
         compose.onNodeWithText(compose.activity.getString(R.string.remote_pair)).assertDoesNotExist()
         compose.onNodeWithText(compose.activity.getString(R.string.done)).performClick()
@@ -61,7 +65,7 @@ class RemoteDeviceTest {
                     (socket.accept() as SSLSocket).use { peer ->
                         RemoteTransport().exchange(peer) { _, request ->
                             assertEquals(Command.PAIR, request.command)
-                            Reply(error = "AUTH")
+                            Reply(error = Failure.AUTH)
                         }
                     }
                 }

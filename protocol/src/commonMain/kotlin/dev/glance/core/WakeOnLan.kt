@@ -6,7 +6,7 @@ private const val SYNC_BYTES = 6
 
 private val hardwareAddress = Regex("[0-9a-fA-F]{2}([:-])[0-9a-fA-F]{2}(?:\\1[0-9a-fA-F]{2}){4}")
 
-internal fun String.isUnicastMac(): Boolean =
+fun String.isUnicastMac(): Boolean =
     hardwareAddress.matches(this) &&
         this[1].digitToInt(16) and 1 == 0 &&
         any { it != '0' && it != ':' && it != '-' }

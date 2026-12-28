@@ -1,5 +1,7 @@
 package dev.glance.app.remote
 
+import dev.glance.protocol.Command
+import dev.glance.protocol.Request
 import java.io.ByteArrayOutputStream
 import java.net.InetAddress
 import java.security.SecureRandom
@@ -23,9 +25,12 @@ class RemoteProtocolTest {
         val camera = "b".repeat(64)
         val grant = Grant(ip, wake.toByteArray().sha256Hex(), camera.toByteArray().sha256Hex())
         for (op in Command.entries) {
-            assertEquals(op in listOf(Command.WAKE, Command.PROBE), grant.accepts(ip, Request(op, wake)))
-            assertEquals(op in listOf(Command.STOP, Command.FRONT, Command.BACK), grant.accepts(ip, Request(op, camera)))
-            assertFalse(grant.accepts("100.78.1.2", Request(op, camera)))
+            fun request(secret: String) = requireNotNull(Request.parseLine(
+                "$op " + if (op == Command.PAIR) "00000000" else secret,
+            ))
+            assertEquals(op in listOf(Command.WAKE, Command.PROBE), grant.accepts(ip, request(wake)))
+            assertEquals(op in listOf(Command.STOP, Command.FRONT, Command.BACK), grant.accepts(ip, request(camera)))
+            assertFalse(grant.accepts("100.78.1.2", request(camera)))
         }
     }
 

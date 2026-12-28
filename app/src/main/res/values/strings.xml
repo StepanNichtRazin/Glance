@@ -34,7 +34,7 @@
     <string name="temperature">Temperature</string>
     <string name="stale">Sample out of date</string>
     <string name="sampled">Measured at %1$s</string>
-    <string name="os_version">Android %1$s</string>
+    <string name="os_version">OS version %1$s</string>
     <string name="display_prefs">Clock and display</string>
     <string name="plugged">Plugged in</string>
 </resources>
