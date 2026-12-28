@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <title>Glance</title>
+  <rect width="96" height="96" rx="23" fill="#090f1e"/>
+  <path d="M66 30a25.5 25.5 0 1 0 7.5 18H53" fill="none" stroke="#aac5ff" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="39" cy="48" r="5" fill="#ffbc91"/>
+</svg>
