@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+cd "$HOME/.local/lib/glance"
+socket="${XDG_RUNTIME_DIR:?}/glance-publisher/master"
+
+# The timer may fire before the master finishes authentication.
+for attempt in {1..25}; do
+    [[ -S "$socket" ]] && break
+    sleep 0.2
+done
+if [[ ! -S "$socket" ]]; then
+    echo "Glance SSH master unavailable; skipping this sample" >&2
+    exit 1
+fi
+
+# Fail closed even if the socket disappears or refuses the session.
+# Only glance-ssh.service may open a TCP connection or load the key.
+python3 -I collector.py | /usr/bin/ssh -F /dev/null -T -S "$socket" \
+    -o BatchMode=yes -o ProxyCommand=/bin/false glance-ingest

@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically publish Glance metrics
+Wants=glance-ssh.service
+
+[Timer]
+OnBootSec=15
+OnUnitInactiveSec=40
+AccuracySec=2
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Shared SSH connection for Glance metrics
+PartOf=glance-publish.timer
+
+[Service]
+Type=exec
+RuntimeDirectory=glance-publisher
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/ssh -F %h/.local/lib/glance/ssh_config -MN -S %t/glance-publisher/master glance-ingest
+Restart=always
+RestartSec=120s
+NoNewPrivileges=yes

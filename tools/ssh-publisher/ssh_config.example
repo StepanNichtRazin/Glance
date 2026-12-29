@@ -1,0 +1,17 @@
+Host glance-ingest
+    HostName metrics.example.org
+    User publisher
+    IdentityFile ~/.local/lib/glance/publisher
+    IdentitiesOnly yes
+    IdentityAgent none
+    BatchMode yes
+    StrictHostKeyChecking yes
+    UserKnownHostsFile ~/.ssh/glance_known_hosts
+    GlobalKnownHostsFile /dev/null
+    UpdateHostKeys no
+    ForwardAgent no
+    ForwardX11 no
+    ClearAllForwardings yes
+    ConnectTimeout 5
+    ServerAliveInterval 30
+    ServerAliveCountMax 3

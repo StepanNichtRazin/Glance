@@ -45,3 +45,7 @@ Supply at least one measurement. Unavailable measurements can be omitted or set 
 ## Extend the app
 
 Implement a transport behind `DeviceMonitor` in a data module and pass it to `DashboardModel` at the composition root. Keep Android types out of `core`. A monitor should return failed results for transport errors, propagate coroutine cancellation, bound response sizes and network timeouts, and never write raw response bodies or credentials to logs. Extend the validation and decoder tests before adding fields. A new endpoint adapter can use the current schema without changing the app.
+
+## Publishing from Linux
+
+The [SSH publisher](../tools/ssh-publisher/) sends samples from an existing Linux collector to an SSH receiver. It reuses one authenticated connection across timer runs. The dashboard still reads metrics over HTTPS.
